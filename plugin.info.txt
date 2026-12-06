@@ -1,0 +1,7 @@
+base   renderapi
+author Reinhold Kainhofer
+email  reinhold@kainhofer.com
+date   2026-12-06
+name   Render API
+desc   Remote API method that renders unsaved wiki text, for live previews in editors such as VS Code
+url    https://github.com/open-tools/dokuwiki-plugin-renderapi
