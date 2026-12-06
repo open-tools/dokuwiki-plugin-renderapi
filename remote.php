@@ -21,13 +21,14 @@ class remote_plugin_renderapi extends RemotePlugin
      * The text is not saved, and no draft or lock is created. Links and media
      * are resolved relative to the page. The result contains DokuWiki's
      * section edit markers, whose byte ranges map the output to the text.
-     * Edit permission on the page is required, because the call works like
-     * an edit preview.
+     * By default edit permission on the page is required, because the call
+     * works like an edit preview; the setting minperm can lower this to read
+     * permission.
      *
      * @param string $text The wiki text to render
      * @param string $page The page the text belongs to
      * @return string The rendered XHTML
-     * @throws AccessDeniedException if the user may not edit the page
+     * @throws AccessDeniedException if the user lacks the required permission on the page
      * @throws RemoteException if the page ID is empty
      */
     public function render($text, $page)
@@ -38,7 +39,11 @@ class remote_plugin_renderapi extends RemotePlugin
         if ($page === '') {
             throw new RemoteException('Empty page ID', 131);
         }
-        if (auth_quickaclcheck($page) < AUTH_EDIT) {
+        if ($this->getConf('minperm') === 'read') {
+            if (auth_quickaclcheck($page) < AUTH_READ) {
+                throw new AccessDeniedException('You are not allowed to read this page', 111);
+            }
+        } elseif (auth_quickaclcheck($page) < AUTH_EDIT) {
             throw new AccessDeniedException('You are not allowed to edit this page', 112);
         }
 
